@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hádej, kde žije zvíře</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    h3 {
+      margin-top: 20px;
+    }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .tile {
+      background: #e0e0e0;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tile.selected {
+      background: #90caf9;
+      font-weight: bold;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 15px;
+      font-size: 16px;
+    }
+    .result {
+      font-weight: bold;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hádej, kde žije zvíře</h1>
+    <img id="animalImage" src="" alt="Zvíře" />
+
+    <h3>Kontinent</h3>
+    <div class="tiles" id="continents"></div>
+
+    <h3>Krajina</h3>
+    <div class="tiles" id="habitats"></div>
+
+    <button onclick="checkAnswer()">Zkontrolovat</button>
+    <button onclick="nextAnimal()">Další zvíře</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const continents = ["Afrika", "Evropa", "Asie", "Severní Amerika", "Jižní Amerika", "Austrálie", "Antarktida"];
+    const habitats = ["Savana", "Les", "Deštný prales", "Poušť", "Hory", "Tundra", "Moře"];
+
+    const animals = [
+      {
+        name: "Lev",
+        image: "https://upload.wikimedia.org/wikipedia/commons/7/73/Lion_waiting_in_Namibia.jpg",
+        continent: "Afrika",
+        habitat: "Savana"
+      },
+      {
+        name: "Lední medvěd",
+        image: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Polar_Bear_-_Alaska.jpg",
+        continent: "Severní Amerika",
+        habitat: "Tundra"
+      },
+      {
+        name: "Klokan",
+        image: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Kangaroo_Australia_01.jpg",
+        continent: "Austrálie",
+        habitat: "Poušť"
+      }
+    ];
+
+    let current = 0;
+    let selectedContinent = null;
+    let selectedHabitat = null;
+
+    function createTiles(containerId, items, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "tile";
+        div.textContent = item;
+        div.onclick = () => onSelect(div, item, container);
+        container.appendChild(div);
+      });
+    }
+
+    function selectTile(tile, value, container, type) {
+      [...container.children].forEach(t => t.classList.remove("selected"));
+      tile.classList.add("selected");
+      if (type === "continent") selectedContinent = value;
+      if (type === "habitat") selectedHabitat = value;
+    }
+
+    function showAnimal() {
+      document.getElementById("animalImage").src = animals[current].image;
+      document.getElementById("result").textContent = "";
+      selectedContinent = null;
+      selectedHabitat = null;
+      createTiles("continents", continents, (t,v,c)=>selectTile(t,v,c,"continent"));
+      createTiles("habitats", habitats, (t,v,c)=>selectTile(t,v,c,"habitat"));
+    }
+
+    function checkAnswer() {
+      if (!selectedContinent || !selectedHabitat) {
+        document.getElementById("result").textContent = "Vyber kontinent i krajinu.";
+        return;
+      }
+      const a = animals[current];
+      if (selectedContinent === a.continent && selectedHabitat === a.habitat) {
+        document.getElementById("result").textContent = "Správně! 🎉";
+      } else {
+        document.getElementById("result").textContent = `Špatně 😕 Správně: ${a.continent}, ${a.habitat}`;
+      }
+    }
+
+    function nextAnimal() {
+      current = (current + 1) % animals.length;
+      showAnimal();
+    }
+
+    showAnimal();
+  </script>
+</body>
+</html>
